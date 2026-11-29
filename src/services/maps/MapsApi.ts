@@ -129,6 +129,10 @@ export async function fetchElevationGrid(lat: number, lon: number): Promise<Elev
       elevator.getElevationForLocations({ locations: chunk }).then(r => r.results),
       timeout
     ]).catch((err: unknown) => {
+      if (err instanceof Error && err.message.includes('REQUEST_DENIED')) {
+        // the JS API binds its key at script load, so a fixed key needs a fresh page
+        throw new Error('Google refused this key. In Google Cloud, turn on billing and enable the Elevation API, then reload the page');
+      }
       throw err instanceof Error && !err.message.startsWith('Elevation request timed out')
         ? new Error(`Elevation failed (chunk ${s / CHUNK}): ${err.message}`)
         : err;
